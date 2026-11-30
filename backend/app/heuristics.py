@@ -50,6 +50,7 @@ _OFFICIAL_DOMAINS = (
 
 _URGENCY_PATTERNS = (
     r"bloquead[oa]",
+    r"bloquei[oa]",
     r"ser[áa] cancelad[oa]",
     r"em \d+ minutos",
     r"urgente",
