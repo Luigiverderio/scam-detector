@@ -46,3 +46,34 @@ def test_extrai_e_deduplica_telefones():
     text = "Ligue (11) 91234-5678 ou (11) 91234-5678 agora."
     result = run_heuristics(text)
     assert result.extracted_phones == ["(11) 91234-5678"]
+
+
+def test_premio_classico_sem_link():
+    text = (
+        "Parabéns, você acaba de ganhar 10.000 reais em prêmios, "
+        "responda confirma para receber suas recompensas"
+    )
+    result = run_heuristics(text)
+    assert result.base_score >= 70
+    assert "10.000 reais" in result.extracted_values
+    assert result.manipulation_tactics
+    assert result.family_alert
+
+
+def test_golpe_detran_cnh():
+    text = "DETRAN: sua CNH será suspensa hoje mesmo, regularize agora em detran-multa.xyz"
+    result = run_heuristics(text)
+    assert result.base_score >= 70
+
+
+def test_golpe_pix_parente_inclui_med():
+    text = "Oi mãe, troquei de número, faz um pix pra mim urgente"
+    result = run_heuristics(text)
+    assert any("MED" in step for step in result.emergency_steps)
+
+
+def test_mensagem_segura_sem_taticas():
+    text = "Oi, tudo bem? Vamos almoçar amanhã às 12h?"
+    result = run_heuristics(text)
+    assert result.base_score < 30
+    assert result.manipulation_tactics == []
