@@ -3,16 +3,24 @@ import type { ClipboardEvent, DragEvent } from "react";
 import {
   ClipboardPaste,
   FileImage,
+  Globe,
   ImagePlus,
   LoaderCircle,
+  Mail,
+  MessageCircle,
+  MessageSquare,
+  Share2,
   Sparkles,
   TriangleExclamationPoint,
   X,
 } from "lucide-react";
+import type { Channel } from "../types";
 
 interface AnalyzerFormProps {
   text: string;
   onTextChange: (value: string) => void;
+  channel: Channel;
+  onChannelChange: (channel: Channel) => void;
   imageFile: File | null;
   onImageChange: (file: File | null) => void;
   onSubmit: () => void;
@@ -24,9 +32,23 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const ACCEPT_ATTR = ACCEPTED_TYPES.join(",");
 
+const CHANNEL_OPTIONS: Array<{
+  value: Channel;
+  label: string;
+  icon: typeof MessageCircle;
+}> = [
+  { value: "whatsapp", label: "WhatsApp", icon: MessageCircle },
+  { value: "sms", label: "SMS", icon: MessageSquare },
+  { value: "email", label: "E-mail", icon: Mail },
+  { value: "social", label: "Redes Sociais", icon: Share2 },
+  { value: "other", label: "Outro", icon: Globe },
+];
+
 export default function AnalyzerForm({
   text,
   onTextChange,
+  channel,
+  onChannelChange,
   imageFile,
   onImageChange,
   onSubmit,
@@ -120,6 +142,39 @@ export default function AnalyzerForm({
       }}
       className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl shadow-black/40"
     >
+      <div className="mb-4">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Canal da mensagem
+        </p>
+        <div
+          className="flex flex-wrap gap-2"
+          role="group"
+          aria-label="Canal da mensagem"
+        >
+          {CHANNEL_OPTIONS.map((option) => {
+            const ChannelIcon = option.icon;
+            const active = channel === option.value;
+
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => onChannelChange(option.value)}
+                aria-pressed={active}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 ${
+                  active
+                    ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-300"
+                    : "border-slate-800 bg-slate-950/40 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                }`}
+              >
+                <ChannelIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="mb-2 flex items-center justify-between gap-3">
         <label
           htmlFor="scam-text"
