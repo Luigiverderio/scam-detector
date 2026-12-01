@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scam Detector — como o sistema identifica golpes</title>
+  <meta name="description" content="Entenda como o Scam Detector combina heurísticas brasileiras, IA multimodal e inspeção de links para analisar mensagens suspeitas." />
+  <meta name="theme-color" content="#020617" />
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-soft: #060d20;
+      --panel: #0b1428;
+      --panel-2: #0f1b33;
+      --border: #1e293b;
+      --border-soft: #17233c;
+      --text: #e6edf7;
+      --muted: #94a3b8;
+      --muted-2: #64748b;
+      --emerald: #34d399;
+      --emerald-strong: #10b981;
+      --emerald-soft: rgba(52, 211, 153, 0.12);
+      --amber: #fbbf24;
+      --red: #f87171;
+      --radius: 18px;
+      --max: 1120px;
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background: rgba(52, 211, 153, 0.28); }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .skip {
+      position: absolute;
+      left: -999px;
+      top: 12px;
+      background: var(--emerald);
+      color: #04231a;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      z-index: 100;
+    }
+    .skip:focus { left: 12px; }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(2, 6, 23, 0.78);
+      border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 68px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: 1.05rem;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #04231a;
+    }
+    .btn-primary:hover { background: #6ee7b7; }
+
+    .btn-ghost {
+      border-color: var(--border);
+      background: rgba(15, 27, 51, 0.6);
+      color: var(--text);
+    }
+    .btn-ghost:hover { border-color: #334155; background: var(--panel-2); }
+
+    .btn svg { width: 17px; height: 17px; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 84px 0 72px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(600px 340px at 18% 0%, rgba(16, 185, 129, 0.16), transparent 70%),
+        radial-gradient(520px 300px at 92% 18%, rgba(59, 130, 246, 0.12), transparent 70%),
+        linear-gradient(rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+      background-size: auto, auto, 48px 48px, 48px 48px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 92%);
+      pointer-events: none;
+    }
+
+    .hero .wrap { position: relative; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      background: rgba(52, 211, 153, 0.08);
+      color: #a7f3d0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.16);
+    }
+
+    h1 {
+      margin: 22px 0 0;
+      max-width: 780px;
+      font-size: clamp(2.15rem, 5vw, 3.55rem);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+    }
+
+    h1 .accent {
+      background: linear-gradient(100deg, #6ee7b7, #34d399 45%, #22d3ee);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .lede {
+      margin: 22px 0 0;
+      max-width: 640px;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.15rem);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin-top: 34px;
+      color: var(--muted-2);
+      font-size: 0.84rem;
+    }
+
+    .hero-meta span { display: inline-flex; align-items: center; gap: 7px; }
+
+    .hero-meta svg { width: 15px; height: 15px; color: var(--emerald); }
+
+    /* Sections */
+    section { padding: 76px 0; }
+
+    .section-head { max-width: 720px; margin-bottom: 38px; }
+
+    .kicker {
+      display: block;
+      color: var(--emerald);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.65rem, 3.4vw, 2.35rem);
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+    }
+
+    .section-head p {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    .divider { border-top: 1px solid var(--border-soft); }
+
+    /* Cards */
+    .grid { display: grid; gap: 18px; }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .card {
+      background: linear-gradient(180deg, rgba(15, 27, 51, 0.72), rgba(11, 20, 40, 0.72));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .card h3 {
+      margin: 14px 0 8px;
+      font-size: 1.02rem;
+      letter-spacing: -0.01em;
+    }
+
+    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+    }
+
+    .icon svg { width: 21px; height: 21px; }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--emerald-soft);
+      border: 1px solid rgba(52, 211, 153, 0.26);
+      color: var(--emerald);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Flow */
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .flow-node {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .flow-node strong { display: block; font-size: 0.95rem; }
+    .flow-node span { display: block; margin-top: 4px; color: var(--muted-2); font-size: 0.8rem; }
+
+    .flow-arrow { color: var(--muted-2); font-size: 1.2rem; }
+
+    /* Result mock */
+    .result-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .result-card {
+      background: linear-gradient(180deg, #0d1930, #0a1326);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+    }
+
+    .result-top { display: flex; align-items: center; gap: 22px; }
+
+    .gauge { position: relative; width: 128px; height: 128px; flex-shrink: 0; }
+    .gauge svg { transform: rotate(-90deg); }
+    .gauge .track { fill: none; stroke: #1e293b; stroke-width: 10; }
+    .gauge .bar {
+      fill: none;
+      stroke: url(#gaugeGrad);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 339.292;
+      stroke-dashoffset: 50.89;
+    }
+    .gauge-label {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      text-align: center;
+    }
+    .gauge-label strong { font-size: 1.8rem; line-height: 1; letter-spacing: -0.03em; }
+    .gauge-label span { color: var(--muted-2); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    .verdict { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
+    .verdict-danger { color: #fecaca; background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.3); }
+    .verdict-warn { color: #fde68a; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.3); }
+    .verdict-safe { color: #a7f3d0; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.3); }
+
+    .result-title { margin: 10px 0 4px; font-size: 1.1rem; }
+    .result-sub { margin: 0; color: var(--muted); font-size: 0.86rem; }
+
+    .flag-list { margin: 20px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .flag-list li {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      background: rgba(2, 6, 23, 0.4);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .flag-list svg { width: 15px; height: 15px; color: var(--red); flex-shrink: 0; margin-top: 2px; }
+
+    .tactics { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+    .tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #c7d2fe;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .checklist { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .checklist li { display: flex; gap: 9px; align-items: flex-start; font-size: 0.86rem; color: var(--muted); }
+    .checklist svg { width: 16px; height: 16px; color: var(--emerald); flex-shrink: 0; margin-top: 2px; }
+
+    .side-note {
+      border-left: 2px solid var(--emerald);
+      padding: 2px 0 2px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .side-note strong { color: var(--text); }
+
+    /* Scam types */
+    .type-card { padding: 20px; }
+    .type-card .icon { width: 38px; height: 38px; }
+    .type-card h3 { margin-top: 12px; font-size: 0.95rem; }
+    .type-card p { font-size: 0.85rem; }
+
+    /* Limits */
+    .limits { background: linear-gradient(180deg, rgba(251, 191, 36, 0.06), transparent 60%); border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
+    .limit-card { border-color: rgba(251, 191, 36, 0.22); background: rgba(251, 191, 36, 0.04); }
+    .limit-card .icon { color: var(--amber); background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.26); }
+
+    /* Stack */
+    .chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+    .chip {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+
+    /* FAQ */
+    .faq { display: grid; gap: 10px; max-width: 820px; }
+    .faq-item { border: 1px solid var(--border); border-radius: 14px; background: var(--panel); overflow: hidden; }
+    .faq-item button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 17px 20px;
+      background: none;
+      border: 0;
+      color: var(--text);
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .faq-item button:hover { background: rgba(30, 41, 59, 0.35); }
+    .faq-item button svg { width: 18px; height: 18px; color: var(--muted); transition: transform 0.2s ease; flex-shrink: 0; }
+    .faq-item button[aria-expanded="true"] svg { transform: rotate(45deg); }
+    .faq-panel { padding: 0 20px 18px; color: var(--muted); font-size: 0.92rem; }
+    .faq-panel[hidden] { display: none; }
+
+    /* Run */
+    .run-box {
+      border: 1px solid var(--border);
+      background: #07101f;
+      border-radius: 16px;
+      padding: 18px 20px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #a7f3d0;
+      overflow-x: auto;
+      line-height: 1.9;
+      white-space: pre;
+    }
+    .run-box .comment { color: var(--muted-2); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-soft);
+      padding: 40px 0 52px;
+      color: var(--muted-2);
+      font-size: 0.84rem;
+    }
+    .footer-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* Reveal */
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.55s ease, transform 0.55s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 980px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .result-layout { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); justify-self: center; }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr; }
+      section { padding: 58px 0; }
+      .hero { padding: 64px 0 54px; }
+      .result-top { align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .btn:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#topo" aria-label="Scam Detector, início">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3 5 6v5c0 4.5 2.9 7.7 7 9 4.1-1.3 7-4.5 7-9V6l-7-3Z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        Scam Detector
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#resultado">O resultado</a>
+        <a href="#golpes">Golpes cobertos</a>
+        <a href="#limites">Limites</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-ghost" href="https://github.com/Luigiverderio/scam-detector" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.2 1.9 1.2 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.2 18.3 4.5 18.3 4.5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero" id="topo">
+      <div class="wrap">
+        <span class="eyebrow"><span class="dot" aria-hidden="true"></span> Hack Brasil · Projeto aberto</span>
+        <h1>Entenda como o <span class="accent">Scam Detector</span> identifica um golpe antes de você cair nele.</h1>
+        <p class="lede">
+          Uma análise em camadas: padrões de golpes brasileiros, IA que lê texto e prints,
+          e inspeção técnica dos links. O resultado vem explicado — não é só um número.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#como-funciona">
+            Ver como funciona
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#resultado">Ver um resultado de exemplo</a>
+        </div>
+        <div class="hero-meta">
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+            Funciona sem chave de IA (modo heurístico)
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            Histórico fica no seu navegador
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>
+            Texto, print, link e telefone
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section id="como-funciona">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Como funciona</span>
+          <h2>Quatro passos entre a mensagem suspeita e uma decisão clara.</h2>
+          <p>O sistema não confia em um único sinal. Ele cruza regras locais, leitura semântica e evidências técnicas do link.</p>
+        </div>
+
+        <div class="grid grid-4">
+          <article class="card reveal">
+            <span class="step-num">01</span>
+            <h3>Você envia</h3>
+            <p>Cole o texto, um print (Ctrl+V) ou os dois. Escolha o canal: WhatsApp, SMS, e-mail, redes sociais ou outro.</p>
+          </article>
+          <article class="card reveal">
+            <span class="step-num">02</span>
+            <h3>Pré-checagem brasileira</h3>
+            <p>Regras para falsa central, parente/número novo, entrega falsa, prêmio, Detran, empréstimo, número errado e mais.</p>
+          </article>
+          <article class="card reveal">
+            <span class="step-num">03</span>
+            <h3>IA + inspeção de links</h3>
+            <p>A IA lê o texto e o print; o inspetor verifica typosquatting, punycode, IP, HTTP e encurtadores.</p>
+          </article>
+          <article class="card reveal">
+            <span class="step-num">04</span>
+            <h3>Explicação acionável</h3>
+            <p>Score, veredito, trechos grifados, táticas de manipulação, checklist e aviso pronto para a família.</p>
+          </article>
+        </div>
+
+        <div class="flow reveal" aria-label="Fluxo da análise">
+          <div class="flow-node"><strong>Mensagem</strong><span>texto ou print</span></div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node"><strong>Análise híbrida</strong><span>heurísticas + IA + URLs</span></div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node"><strong>Resultado</strong><span>score + explicação</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultado" class="divider">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">O resultado</span>
+          <h2>Um veredito que você consegue entender e agir sobre.</h2>
+          <p>Exemplo ilustrativo de uma mensagem de prêmio falso. O score vai de 0 a 100: abaixo de 30 é seguro, de 30 a 69 é suspeito e a partir de 70 é provável golpe.</p>
+        </div>
+
+        <div class="result-layout">
+          <div class="result-card reveal" aria-label="Exemplo de resultado da análise">
+            <div class="result-top">
+              <div class="gauge" role="img" aria-label="Score de risco 85 de 100">
+                <svg viewBox="0 0 128 128" width="128" height="128" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#fbbf24"/>
+                      <stop offset="100%" stop-color="#f87171"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="track" cx="64" cy="64" r="54"/>
+                  <circle class="bar" cx="64" cy="64" r="54"/>
+                </svg>
+                <div class="gauge-label"><strong>85</strong><span>de 100</span></div>
+              </div>
+              <div>
+                <span class="verdict verdict-danger">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+                  Provável golpe
+                </span>
+                <h3 class="result-title">Prêmio / Recompensa Falsa</h3>
+                <p class="result-sub">“Você acaba de ganhar 10.000 reais em prêmios, responda confirma para receber…”</p>
+              </div>
+            </div>
+
+            <ul class="flag-list">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+                Promessa de prêmio que você não disputou
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+                Pedido para responder “confirma” e confirmar que o número está ativo
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+                Valor em dinheiro usado como isca
+              </li>
+            </ul>
+
+            <div class="tactics" aria-label="Táticas de manipulação">
+              <span class="tag">Ganância</span>
+              <span class="tag">Isca de engajamento</span>
+              <span class="tag">Urgência implícita</span>
+            </div>
+
+            <ul class="checklist">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+                Não responda, não clique e não compartilhe código
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+                Bloqueie o remetente e denuncie no aplicativo
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+                Avise a família com o texto pronto do relatório
+              </li>
+            </ul>
+          </div>
+
+          <div class="reveal">
+            <div class="card">
+              <div class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 2.9 7.7 7 9 4.1-1.3 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+              </div>
+              <h3>O que vem junto</h3>
+              <p>Resumo em linguagem simples, sinais de alerta, trechos suspeitos grifados no texto original, táticas de manipulação e um plano de ação.</p>
+            </div>
+            <div class="card" style="margin-top: 16px;">
+              <div class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+              </div>
+              <h3>Se o golpe já aconteceu</h3>
+              <p>Passo a passo do MED (Mecanismo Especial de Devolução do Pix), Boletim de Ocorrência online, troca de senhas e ativação de 2FA.</p>
+            </div>
+            <p class="side-note" style="margin-top: 18px;">
+              <strong>Exemplo ilustrativo.</strong> Os valores e o texto acima são fictícios e servem para mostrar o formato do relatório.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="golpes" class="divider">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Golpes cobertos</span>
+          <h2>Padrões que aparecem todos os dias no Brasil.</h2>
+          <p>As regras e a IA foram desenhadas para os golpes mais comuns — e continuam sendo ampliadas.</p>
+        </div>
+
+        <div class="grid grid-4">
+          <article class="card type-card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></div>
+            <h3>Falsa central do banco</h3>
+            <p>Aviso de movimentação suspeita, bloqueio e pedido de senha ou código.</p>
+          </article>
+          <article class="card type-card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/></svg></div>
+            <h3>Parente / número novo</h3>
+            <p>“Oi mãe, troquei de número” seguido de pedido de Pix urgente.</p>
+          </article>
+          <article class="card type-card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>
+            <h3>Entrega falsa / Correios</h3>
+            <p>Encomenda retida e taxa de liberação paga por link ou Pix.</p>
+          </article>
+          <article class="card type-card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7Z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7Z"/></svg></div>
+            <h3>Prêmio / recompensa</h3>
+            <p>“Você ganhou” com pedido para confirmar, clicar ou informar dados.</p>
+          </article>
+          <article class="card type-card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 15h6"/><path d="M9 11h2"/></svg></div>
+            <h3>Detran / órgão público</h3>
+            <p>CNH suspensa, multa ou pendência com link falso e tom de urgência.</p>
+          </article>
+          <article class="card type-card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+            <h3>Empréstimo / venda falsa</h3>
+            <p>Taxa antecipada, sinal via Pix e preço bom demais para ser verdade.</p>
+          </article>
+          <article class="card type-card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/></svg></div>
+            <h3>Número errado / engajamento</h3>
+            <p>Falso engano com elogio e convite para conversar, preparando o terreno.</p>
+          </article>
+          <article class="card type-card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></div>
+            <h3>Phishing de link</h3>
+            <p>Domínio parecido com marca, encurtador, punycode ou IP disfarçado.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="limits" id="limites">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Honestidade técnica</span>
+          <h2>O que o sistema faz — e o que ele não faz.</h2>
+          <p>Nenhum detector é infalível. Saber os limites é parte de usar bem a ferramenta.</p>
+        </div>
+
+        <div class="grid grid-3">
+          <article class="card limit-card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></div>
+            <h3>Analisa a mensagem atual</h3>
+            <p>Golpes que começam sem pedido, link ou urgência — como o “número errado” — podem parecer conversa normal. Por isso, esse padrão entra como suspeito, não como golpe confirmado.</p>
+          </article>
+          <article class="card limit-card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg></div>
+            <h3>A IA pode errar</h3>
+            <p>O resultado é apoio à decisão, não uma garantia. “Seguro” significa que nenhum sinal foi encontrado, não que a mensagem é necessariamente legítima.</p>
+          </article>
+          <article class="card limit-card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg></div>
+            <h3>Não substitui denúncia</h3>
+            <p>Em caso de golpe, procure o banco, registre Boletim de Ocorrência e guarde prints. O app orienta o caminho, mas não faz a denúncia por você.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacidade">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Privacidade</span>
+          <h2>Seu histórico não vira perfil.</h2>
+          <p>O app não tem login e não mantém uma conta sua. As últimas análises ficam apenas no armazenamento local do navegador.</p>
+        </div>
+
+        <div class="grid grid-2">
+          <article class="card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+            <h3>Histórico local</h3>
+            <p>As últimas 20 análises ficam no <code>localStorage</code> do seu navegador e podem ser apagadas a qualquer momento no painel de histórico.</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h3>Texto e print</h3>
+            <p>O texto e a imagem que você envia são processados para a análise. Quando a IA está configurada, eles são enviados ao provedor de IA escolhido pelo operador do app.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="tecnologia" class="divider">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Por dentro</span>
+          <h2>Uma arquitetura simples, feita para não travar na demo.</h2>
+          <p>Se a IA falhar ou não houver chave configurada, o backend responde com as regras locais — o app continua funcionando.</p>
+        </div>
+
+        <div class="grid grid-2">
+          <article class="card reveal">
+            <h3 style="margin-top: 0;">Backend</h3>
+            <p>FastAPI em Python, com heurísticas, inspeção de URLs e cliente de IA compatível com OpenAI. Testes automatizados cobrem as regras e o fallback.</p>
+            <div class="chips">
+              <span class="chip">FastAPI</span>
+              <span class="chip">Python</span>
+              <span class="chip">Pydantic</span>
+              <span class="chip">httpx</span>
+              <span class="chip">pytest</span>
+            </div>
+          </article>
+          <article class="card reveal">
+            <h3 style="margin-top: 0;">Frontend</h3>
+            <p>React com TypeScript e Tailwind, layout responsivo em duas colunas, colar print com Ctrl+V e relatório exportável em JSON.</p>
+            <div class="chips">
+              <span class="chip">React</span>
+              <span class="chip">TypeScript</span>
+              <span class="chip">Tailwind CSS</span>
+              <span class="chip">Vite</span>
+              <span class="chip">lucide-react</span>
+            </div>
+          </article>
+        </div>
+
+        <div style="margin-top: 26px;" class="reveal">
+          <p class="side-note"><strong>Como rodar:</strong> o projeto é aberto. Clone o repositório, suba o backend e o frontend e abra no navegador.</p>
+          <pre class="run-box" aria-label="Comandos para rodar o projeto"><span class="comment"># backend</span>
+cd backend
+.\.venv\Scripts\Activate.ps1
+uvicorn app.main:app --reload
+
+<span class="comment"># frontend, em outro terminal</span>
+cd frontend
+npm install
+npm run dev</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="divider">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Dúvidas</span>
+          <h2>Perguntas frequentes.</h2>
+        </div>
+
+        <div class="faq">
+          <div class="faq-item reveal">
+            <button type="button" aria-expanded="false" aria-controls="faq-1">
+              O Scam Detector lê minhas conversas?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-1" hidden>
+              Não. O app analisa apenas o texto ou o print que você cola. Ele não tem acesso ao seu WhatsApp, e-mail ou contatos. O histórico das análises fica no seu navegador.
+            </div>
+          </div>
+          <div class="faq-item reveal">
+            <button type="button" aria-expanded="false" aria-controls="faq-2">
+              Funciona sem internet ou sem chave de IA?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-2" hidden>
+              Sim. Sem chave configurada, o backend usa as heurísticas locais e responde no modo <code>heuristic_fallback</code>. A IA melhora a leitura de prints e de mensagens sem palavras-chave óbvias.
+            </div>
+          </div>
+          <div class="faq-item reveal">
+            <button type="button" aria-expanded="false" aria-controls="faq-3">
+              Um resultado “seguro” garante que a mensagem é legítima?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-3" hidden>
+              Não. “Seguro” significa que nenhum sinal conhecido foi encontrado naquela mensagem. Golpes que começam como conversa comum podem não ter sinais no primeiro contato. Na dúvida, confirme por um canal oficial.
+            </div>
+          </div>
+          <div class="faq-item reveal">
+            <button type="button" aria-expanded="false" aria-controls="faq-4">
+              O que é o MED citado no plano de ação?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-4" hidden>
+              MED é o Mecanismo Especial de Devolução do Pix. Ele permite pedir ao banco o bloqueio e a devolução de um valor transferido em caso de fraude. O app orienta a acionar o MED e registrar Boletim de Ocorrência.
+            </div>
+          </div>
+          <div class="faq-item reveal">
+            <button type="button" aria-expanded="false" aria-controls="faq-5">
+              Quais canais são suportados?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-5" hidden>
+              WhatsApp, SMS, e-mail, redes sociais e “outro”. O canal é registrado no relatório e no histórico, e ajuda a IA a interpretar o contexto da mensagem.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="divider">
+      <div class="wrap" style="text-align: center;">
+        <h2 class="reveal" style="max-width: 720px; margin: 0 auto;">Desconfiou? Analise antes de responder.</h2>
+        <p class="reveal" style="max-width: 560px; margin: 14px auto 0; color: var(--muted);">O código é aberto. Rode localmente, contribua com novos padrões de golpe ou use o relatório para avisar quem você gosta.</p>
+        <div class="hero-actions reveal" style="justify-content: center;">
+          <a class="btn btn-primary" href="https://github.com/Luigiverderio/scam-detector" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.2 1.9 1.2 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.2 18.3 4.5 18.3 4.5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+            Ver o projeto no GitHub
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <p style="margin: 0;">Scam Detector · Projeto do Hack Brasil. Não é um serviço financeiro.</p>
+      <div class="footer-links">
+        <a href="https://github.com/Luigiverderio/scam-detector" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#limites">Limites</a>
+        <a href="#topo">Voltar ao topo</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var reveals = document.querySelectorAll(".reveal");
+
+      if (!reduceMotion && "IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+
+        reveals.forEach(function (el) { observer.observe(el); });
+      } else {
+        reveals.forEach(function (el) { el.classList.add("visible"); });
+      }
+
+      document.querySelectorAll(".faq-item button").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var panel = document.getElementById(button.getAttribute("aria-controls"));
+          var expanded = button.getAttribute("aria-expanded") === "true";
+          button.setAttribute("aria-expanded", String(!expanded));
+          if (panel) panel.hidden = expanded;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
