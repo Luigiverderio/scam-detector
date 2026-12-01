@@ -1,6 +1,12 @@
 import type { LucideIcon } from "lucide-react";
-import { Mail, MessageCircle, MessageSquare } from "lucide-react";
-import type { ScamExample, Verdict } from "../types";
+import {
+  Globe,
+  Mail,
+  MessageCircle,
+  MessageSquare,
+  Share2,
+} from "lucide-react";
+import type { Channel, ScamExample, Verdict } from "../types";
 
 interface ExampleChipsProps {
   examples: ScamExample[];
@@ -8,11 +14,30 @@ interface ExampleChipsProps {
   disabled?: boolean;
 }
 
-const CHANNEL_ICONS: Record<ScamExample["channel"], LucideIcon> = {
-  WhatsApp: MessageCircle,
-  SMS: MessageSquare,
-  "E-mail": Mail,
+const CHANNEL_ICONS: Record<Channel, LucideIcon> = {
+  whatsapp: MessageCircle,
+  sms: MessageSquare,
+  email: Mail,
+  social: Share2,
+  other: Globe,
 };
+
+function normalizeChannel(value: string): Channel {
+  switch (value.trim().toLowerCase()) {
+    case "whatsapp":
+      return "whatsapp";
+    case "sms":
+      return "sms";
+    case "email":
+    case "e-mail":
+      return "email";
+    case "social":
+    case "redes sociais":
+      return "social";
+    default:
+      return "other";
+  }
+}
 
 const VERDICT_DOT: Record<Verdict, string> = {
   seguro: "bg-emerald-400",
@@ -34,7 +59,8 @@ export default function ExampleChips({
   return (
     <div className="flex flex-wrap gap-2">
       {examples.map((example) => {
-        const ChannelIcon = CHANNEL_ICONS[example.channel];
+        const exampleChannel = normalizeChannel(example.channel);
+        const ChannelIcon = CHANNEL_ICONS[exampleChannel];
 
         return (
           <button
