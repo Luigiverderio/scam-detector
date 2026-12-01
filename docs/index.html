@@ -351,6 +351,99 @@
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
     }
 
+    /* Message mock */
+    .result-stack { min-width: 0; display: grid; gap: 0; }
+
+    .msg-card {
+      background: linear-gradient(180deg, #0c172c, #0a1326);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 22px 18px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+    }
+
+    .msg-head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .msg-avatar {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--emerald-soft);
+      border: 1px solid rgba(52, 211, 153, 0.26);
+      color: var(--emerald);
+      font-family: var(--mono);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .msg-head strong { display: block; font-size: 0.92rem; line-height: 1.3; }
+    .msg-meta { display: block; color: var(--muted-2); font-size: 0.76rem; }
+    .msg-badge {
+      margin-left: auto;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      border: 1px solid rgba(52, 211, 153, 0.26);
+      color: var(--emerald);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .msg-bubble {
+      position: relative;
+      margin-top: 16px;
+      padding: 14px 16px 26px;
+      background: #12203a;
+      border: 1px solid var(--border-soft);
+      border-radius: 4px 16px 16px 16px;
+    }
+    .msg-bubble p { margin: 0; color: #dbe6f5; font-size: 0.94rem; }
+    .msg-bubble mark {
+      background: rgba(248, 113, 113, 0.16);
+      color: #fecaca;
+      border-bottom: 1px dashed rgba(248, 113, 113, 0.6);
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+    .msg-time {
+      position: absolute;
+      right: 12px;
+      bottom: 7px;
+      color: var(--muted-2);
+      font-size: 0.68rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .msg-foot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      color: var(--muted-2);
+      font-size: 0.78rem;
+    }
+    .msg-foot svg { width: 14px; height: 14px; color: var(--emerald); flex-shrink: 0; }
+
+    .msg-arrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 4px;
+      color: var(--muted-2);
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+    }
+    .msg-arrow svg { width: 15px; height: 15px; color: var(--emerald); flex-shrink: 0; }
+    .msg-arrow::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, var(--border), transparent);
+    }
+
     .result-top { display: flex; align-items: center; gap: 22px; }
 
     .gauge { position: relative; width: 128px; height: 128px; flex-shrink: 0; }
@@ -627,70 +720,96 @@
         <div class="section-head reveal">
           <span class="kicker">O resultado</span>
           <h2>Um veredito que você consegue entender e agir sobre.</h2>
-          <p>Exemplo ilustrativo de uma mensagem de prêmio falso. O score vai de 0 a 100: abaixo de 30 é seguro, de 30 a 69 é suspeito e a partir de 70 é provável golpe.</p>
+          <p>Exemplo ilustrativo de uma mensagem de prêmio falso: primeiro a mensagem que chegou, depois o relatório que o app devolve. O score vai de 0 a 100 — abaixo de 30 é seguro, de 30 a 69 é suspeito e a partir de 70 é provável golpe.</p>
         </div>
 
         <div class="result-layout">
-          <div class="result-card reveal" aria-label="Exemplo de resultado da análise">
-            <div class="result-top">
-              <div class="gauge" role="img" aria-label="Score de risco 85 de 100">
-                <svg viewBox="0 0 128 128" width="128" height="128" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stop-color="#fbbf24"/>
-                      <stop offset="100%" stop-color="#f87171"/>
-                    </linearGradient>
-                  </defs>
-                  <circle class="track" cx="64" cy="64" r="54"/>
-                  <circle class="bar" cx="64" cy="64" r="54"/>
-                </svg>
-                <div class="gauge-label"><strong>85</strong><span>de 100</span></div>
+          <div class="result-stack">
+            <div class="msg-card reveal" aria-label="Mensagem enviada para análise">
+              <div class="msg-head">
+                <span class="msg-avatar" aria-hidden="true">?</span>
+                <div>
+                  <strong>Número desconhecido</strong>
+                  <span class="msg-meta">WhatsApp · hoje, 14:07</span>
+                </div>
+                <span class="msg-badge">Enviada para análise</span>
               </div>
-              <div>
-                <span class="verdict verdict-danger">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
-                  Provável golpe
-                </span>
-                <h3 class="result-title">Prêmio / Recompensa Falsa</h3>
-                <p class="result-sub">“Você acaba de ganhar 10.000 reais em prêmios, responda confirma para receber…”</p>
+              <div class="msg-bubble">
+                <p>Parabéns, você <mark>acaba de ganhar 10.000 reais em prêmios</mark>, responda <mark>confirma</mark> para receber suas recompensas.</p>
+                <span class="msg-time">14:07</span>
               </div>
+              <p class="msg-foot">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="7"/></svg>
+                Mensagem colada no app com o canal “WhatsApp”.
+              </p>
             </div>
 
-            <ul class="flag-list">
-              <li>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
-                Promessa de prêmio que você não disputou
-              </li>
-              <li>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
-                Pedido para responder “confirma” e confirmar que o número está ativo
-              </li>
-              <li>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
-                Valor em dinheiro usado como isca
-              </li>
-            </ul>
-
-            <div class="tactics" aria-label="Táticas de manipulação">
-              <span class="tag">Ganância</span>
-              <span class="tag">Isca de engajamento</span>
-              <span class="tag">Urgência implícita</span>
+            <div class="msg-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="m6 14 6 6 6-6"/></svg>
+              analisada pelo Scam Detector
             </div>
 
-            <ul class="checklist">
-              <li>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
-                Não responda, não clique e não compartilhe código
-              </li>
-              <li>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
-                Bloqueie o remetente e denuncie no aplicativo
-              </li>
-              <li>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
-                Avise a família com o texto pronto do relatório
-              </li>
-            </ul>
+            <div class="result-card reveal" aria-label="Exemplo de resultado da análise">
+              <div class="result-top">
+                <div class="gauge" role="img" aria-label="Score de risco 85 de 100">
+                  <svg viewBox="0 0 128 128" width="128" height="128" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#fbbf24"/>
+                        <stop offset="100%" stop-color="#f87171"/>
+                      </linearGradient>
+                    </defs>
+                    <circle class="track" cx="64" cy="64" r="54"/>
+                    <circle class="bar" cx="64" cy="64" r="54"/>
+                  </svg>
+                  <div class="gauge-label"><strong>85</strong><span>de 100</span></div>
+                </div>
+                <div>
+                  <span class="verdict verdict-danger">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+                    Provável golpe
+                  </span>
+                  <h3 class="result-title">Prêmio / Recompensa Falsa</h3>
+                  <p class="result-sub">Padrão identificado: prêmio que você não disputou + pedido para confirmar o número.</p>
+                </div>
+              </div>
+
+              <ul class="flag-list">
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+                  Promessa de prêmio que você não disputou
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+                  Pedido para responder “confirma” e confirmar que o número está ativo
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+                  Valor em dinheiro usado como isca
+                </li>
+              </ul>
+
+              <div class="tactics" aria-label="Táticas de manipulação">
+                <span class="tag">Ganância</span>
+                <span class="tag">Isca de engajamento</span>
+                <span class="tag">Urgência implícita</span>
+              </div>
+
+              <ul class="checklist">
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+                  Não responda, não clique e não compartilhe código
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+                  Bloqueie o remetente e denuncie no aplicativo
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+                  Avise a família com o texto pronto do relatório
+                </li>
+              </ul>
+            </div>
           </div>
 
           <div class="reveal">
