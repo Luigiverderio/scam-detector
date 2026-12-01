@@ -6,6 +6,12 @@
   <title>Scam Detector — como o sistema identifica golpes</title>
   <meta name="description" content="Entenda como o Scam Detector combina heurísticas brasileiras, IA multimodal e inspeção de links para analisar mensagens suspeitas." />
   <meta name="theme-color" content="#020617" />
+  <meta property="og:type" content="video.other" />
+  <meta property="og:title" content="Scam Detector — como o sistema identifica golpes" />
+  <meta property="og:description" content="Heurísticas brasileiras, IA multimodal e inspeção de links para analisar mensagens suspeitas. Vídeo de apresentação do time no Hack Brasil." />
+  <meta property="og:image" content="https://i.ytimg.com/vi/bc3X9askVx0/maxresdefault.jpg" />
+  <meta property="og:video" content="https://www.youtube.com/watch?v=bc3X9askVx0" />
+  <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
   <style>
     :root {
       --bg: #020617;
@@ -598,8 +604,101 @@
       .flow-arrow { transform: rotate(90deg); justify-self: center; }
     }
 
+    /* Pitch em vídeo */
+    .pitch-shell {
+      position: relative;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(15, 27, 51, 0.9), rgba(2, 6, 23, 0.92));
+      padding: 10px;
+      box-shadow: 0 34px 80px -46px rgba(16, 185, 129, 0.6);
+    }
+
+    .pitch-frame {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .pitch-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pitch-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .pitch-play {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 16px;
+      width: 100%;
+      border: 0;
+      background: linear-gradient(180deg, rgba(2, 6, 23, 0.2), rgba(2, 6, 23, 0.78));
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .pitch-play:hover { background: linear-gradient(180deg, rgba(2, 6, 23, 0.1), rgba(2, 6, 23, 0.7)); }
+    .pitch-play:focus-visible { outline: 3px solid var(--emerald); outline-offset: -3px; }
+
+    .pitch-play-icon {
+      display: grid;
+      place-items: center;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: var(--emerald);
+      color: #04231a;
+      box-shadow: 0 18px 44px -12px rgba(16, 185, 129, 0.85);
+      transition: transform 0.18s ease;
+    }
+
+    .pitch-play:hover .pitch-play-icon { transform: scale(1.06); }
+    .pitch-play-icon svg { width: 26px; height: 26px; margin-left: 4px; }
+
+    .pitch-play-text {
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(2, 6, 23, 0.66);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      backdrop-filter: blur(6px);
+    }
+
+    .pitch-note {
+      margin: 18px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      color: var(--muted-2);
+      font-size: 0.88rem;
+    }
+
+    .pitch-note a { color: var(--emerald); font-weight: 700; }
+    .pitch-note a:hover { text-decoration: underline; }
+
     @media (max-width: 720px) {
       .nav-links { display: none; }
+      .pitch-play-icon { width: 60px; height: 60px; }
+      .pitch-play-text { font-size: 0.85rem; }
       .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr; }
       section { padding: 58px 0; }
       .hero { padding: 64px 0 54px; }
@@ -628,6 +727,7 @@
         Scam Detector
       </a>
       <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#pitch">Vídeo</a>
         <a href="#para-quem">Para quem</a>
         <a href="#como-funciona">Como funciona</a>
         <a href="#resultado">O resultado</a>
@@ -672,6 +772,40 @@
             Texto, print, link e telefone
           </span>
         </div>
+      </div>
+    </section>
+
+    <section id="pitch" class="divider">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">O pitch</span>
+          <h2>Três minutos com o time: o golpe, a solução e a decisão em segundos.</h2>
+          <p>O vídeo de apresentação do time no Hack Brasil. Mostra a mensagem real que abre o problema, a análise em camadas e o veredito explicado.</p>
+        </div>
+
+        <div class="pitch-shell reveal">
+          <div class="pitch-frame" id="pitch-frame">
+            <img
+              src="https://i.ytimg.com/vi/bc3X9askVx0/maxresdefault.jpg"
+              alt="Capa do vídeo de apresentação do Scam Detector no Hack Brasil"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+            />
+            <button class="pitch-play" type="button" id="pitch-play" aria-label="Assistir ao vídeo de apresentação do time (abre o player do YouTube)">
+              <span class="pitch-play-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+              </span>
+              <span class="pitch-play-text">Assistir ao pitch</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="pitch-note">
+          <span>Vídeo no YouTube. O player só carrega depois do clique.</span>
+          <a href="https://www.youtube.com/watch?v=bc3X9askVx0" target="_blank" rel="noopener noreferrer">Abrir no YouTube</a>
+        </p>
       </div>
     </section>
 
@@ -1122,6 +1256,21 @@ npm run dev</pre>
         reveals.forEach(function (el) { observer.observe(el); });
       } else {
         reveals.forEach(function (el) { el.classList.add("visible"); });
+      }
+
+      var pitchPlay = document.getElementById("pitch-play");
+      if (pitchPlay) {
+        pitchPlay.addEventListener("click", function () {
+          var frame = document.getElementById("pitch-frame");
+          var iframe = document.createElement("iframe");
+          iframe.src = "https://www.youtube-nocookie.com/embed/bc3X9askVx0?autoplay=1&rel=0&modestbranding=1&hl=pt-BR";
+          iframe.title = "Scam Detector — pitch do time no Hack Brasil";
+          iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+          iframe.referrerPolicy = "strict-origin-when-cross-origin";
+          iframe.allowFullscreen = true;
+          frame.innerHTML = "";
+          frame.appendChild(iframe);
+        });
       }
 
       document.querySelectorAll(".faq-item button").forEach(function (button) {

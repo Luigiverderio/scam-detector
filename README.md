@@ -3,6 +3,7 @@
 Detector de golpes digitais para mensagens do dia a dia no Brasil. Cole o texto ou um print de WhatsApp, SMS, e-mail ou rede social e receba um veredito explicado: score de risco, trechos suspeitos, táticas de manipulação e o que fazer.
 
 - **Site do projeto:** https://luigiverderio.github.io/scam-detector/
+- **Vídeo de apresentação:** https://www.youtube.com/watch?v=bc3X9askVx0
 - **Projeto do Hack Brasil 2026, trilha de Cibersegurança.**
 
 ## O problema
