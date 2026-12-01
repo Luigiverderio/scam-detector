@@ -30,6 +30,14 @@ O resultado traz:
 
 Se a IA não estiver configurada ou falhar, o backend responde com as regras locais (modo heurístico) — o app continua funcionando.
 
+## Para quem é
+
+- **Pessoas comuns** que recebem SMS e WhatsApp de banco, entrega, prêmio ou parente e precisam decidir em segundos se é golpe.
+- **Famílias e idosos** que querem proteger parentes no celular, com um aviso pronto para copiar e enviar no WhatsApp.
+- **Pequenos negócios e autônomos** que recebem cobranças, propostas e links de clientes sem uma equipe de segurança.
+
+O produto não substitui perícia ou orientação jurídica: ele dá uma leitura rápida, explicada e acionável para a decisão do dia a dia.
+
 ## Demonstração
 
 Abra o site e clique em um dos exemplos. Alguns casos usados nos testes:
