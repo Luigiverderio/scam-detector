@@ -149,6 +149,26 @@ _COMMERCE_SCAM_PATTERNS = (
     r"sinal via pix",
 )
 
+_WRONG_NUMBER_PATTERNS = (
+    r"n[úu]mero errado",
+    r"peguei o n[úu]mero errado",
+    r"acho que (?:peguei|errei) o n[úu]mero",
+    r"n[úu]mero trocado",
+    r"disquei errado",
+)
+
+_ENGAGEMENT_HOOK_PATTERNS = (
+    r"nome (?:é|e) (?:bonito|bonita|lindo|linda)",
+    r"voc[êe] (?:é|e) (?:bonito|bonita|lindo|linda)",
+    r"podemos conversar",
+    r"conversar mais",
+    r"vamos conversar",
+    r"me chama (?:no|na|aqui|depois)",
+    r"posso te chamar",
+    r"chama no privado",
+    r"me adiciona",
+)
+
 _TRAILING_PUNCTUATION = ".,);:!?'\""
 
 
@@ -390,6 +410,17 @@ def run_heuristics(text: str, channel: str = "whatsapp") -> HeuristicResult:
             commerce_phrases,
         )
 
+    wrong_number_phrases = _find_phrases(normalized, _WRONG_NUMBER_PATTERNS)
+    engagement_phrases = _find_phrases(normalized, _ENGAGEMENT_HOOK_PATTERNS)
+    engagement = bool(wrong_number_phrases and engagement_phrases)
+    if engagement:
+        add_flag(
+            30,
+            "Abertura por falso 'número errado' com elogio ou convite para "
+            "engajar a vítima antes do golpe",
+            wrong_number_phrases + engagement_phrases,
+        )
+
     if prize and (values or bait):
         add_flag(
             20,
@@ -409,6 +440,8 @@ def run_heuristics(text: str, channel: str = "whatsapp") -> HeuristicResult:
 
     if relative:
         scam_type = "Golpe do Parente / Número Novo"
+    elif engagement:
+        scam_type = "Golpe do Número Errado / Engajamento"
     elif gov:
         scam_type = "Golpe de Órgão Público / Multa Falsa"
     elif bank_mention and (link_suspeito or urgency or sensitive):
@@ -463,6 +496,12 @@ def run_heuristics(text: str, channel: str = "whatsapp") -> HeuristicResult:
             "Vínculo emocional",
             "Finge ser familiar ou amigo em apuros para pedir dinheiro.",
         )
+    if engagement:
+        add_tactic(
+            "Isca de engajamento",
+            "Começa com um falso engano e elogio para ganhar confiança antes de "
+            "pedir dados, fotos ou dinheiro.",
+        )
     if bait:
         add_tactic(
             "Isca de engajamento",
@@ -496,4 +535,5 @@ def run_heuristics(text: str, channel: str = "whatsapp") -> HeuristicResult:
         manipulation_tactics=manipulation_tactics,
         emergency_steps=emergency_steps,
         family_alert=family_alert,
+        wrong_number_scam=engagement,
     )

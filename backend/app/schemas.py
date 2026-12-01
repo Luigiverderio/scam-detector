@@ -35,6 +35,7 @@ class HeuristicResult(BaseModel):
     manipulation_tactics: list[ManipulationTactic] = Field(default_factory=list)
     emergency_steps: list[str] = Field(default_factory=list)
     family_alert: str = ""
+    wrong_number_scam: bool = False
 
 
 class AnalyzeJsonRequest(BaseModel):

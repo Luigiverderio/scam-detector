@@ -52,4 +52,12 @@ export const SCAM_EXAMPLES: ScamExample[] = [
     expected: "provavel_golpe",
     text: "DETRAN-SP: Sua CNH entrou em processo de suspensão hoje mesmo. Regularize agora para evitar multa em http://detran-regularize.xyz/cnh",
   },
+  {
+    id: "numero-errado",
+    label: "Número Errado / Conversa",
+    category: "Engajamento",
+    channel: "whatsapp",
+    expected: "suspeito",
+    text: "Oi! Desculpa, acho que peguei o número errado. Mas já que você respondeu, seu nome é bonito. Você é daqui do bairro? Podemos conversar mais?",
+  },
 ];

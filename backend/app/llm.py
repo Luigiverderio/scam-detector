@@ -342,6 +342,22 @@ async def analyze_with_llm(
         summary = parsed.get("summary") or _fallback_summary(verdict, scam_type)
         safe_action = parsed.get("safe_action") or _fallback_safe_action(verdict)
 
+        if heuristics.wrong_number_scam and risk_score < 30:
+            risk_score = 30
+            if verdict == "seguro":
+                verdict = "suspeito"
+            summary = (
+                "A mensagem pode parecer uma conversa comum, mas o padrão de "
+                "contato por 'número errado' seguido de elogio e convite para "
+                "conversar é usado para ganhar confiança antes de aplicar um "
+                "golpe. Trate com cautela."
+            )
+            safe_action = (
+                "Não envie fotos, dados pessoais nem dinheiro. Desconfie de "
+                "conversas que começam por engano e bloqueie o contato se ele "
+                "insistir."
+            )
+
         manipulation_tactics = _normalize_tactics(
             parsed.get("manipulation_tactics"), heuristics
         )

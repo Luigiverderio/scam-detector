@@ -61,6 +61,33 @@ class _FakeClientSuccess:
         )
 
 
+class _FakeClientSafe:
+    def __init__(self, *args, **kwargs) -> None:
+        pass
+
+    async def __aenter__(self) -> "_FakeClientSafe":
+        return self
+
+    async def __aexit__(self, *args) -> bool:
+        return False
+
+    async def post(self, url, **kwargs) -> _FakeResponse:
+        content = json.dumps(
+            _llm_payload(
+                risk_score=5,
+                verdict="seguro",
+                scam_type="Não identificado",
+                summary="Mensagem comum entre duas pessoas.",
+                red_flags=[],
+                highlighted_phrases=[],
+                safe_action="Pode responder normalmente.",
+            )
+        )
+        return _FakeResponse(
+            {"choices": [{"message": {"content": content}}]}, status_code=200
+        )
+
+
 class _FakeClientTimeout:
     def __init__(self, *args, **kwargs) -> None:
         pass
@@ -162,6 +189,31 @@ def test_llm_success_uses_llm_mode_and_preserves_urls(monkeypatch):
     assert result.safe_action
     assert "https://pix-seguro.example.com" in result.extracted_urls
     assert "+55 11 99999-0000" in result.extracted_phones
+
+
+def test_llm_nao_descarta_numero_errado_como_seguro(monkeypatch):
+    monkeypatch.setattr(settings, "mock_llm", False)
+    monkeypatch.setattr(settings, "llm_api_key", "test-key")
+    monkeypatch.setattr(llm.httpx, "AsyncClient", _FakeClientSafe)
+    heuristics = _heuristics(
+        base_score=30,
+        suggested_scam_type="Golpe do Número Errado / Engajamento",
+        red_flags=["Abertura por falso 'número errado' com elogio"],
+        wrong_number_scam=True,
+    )
+
+    result = asyncio.run(
+        llm.analyze_with_llm(
+            "Oi! Acho que peguei o número errado. Podemos conversar?",
+            heuristics,
+        )
+    )
+
+    assert result.analysis_mode == "llm"
+    assert result.risk_score == 30
+    assert result.verdict == "suspeito"
+    assert "número errado" in result.summary.lower()
+    assert "não envie" in result.safe_action.lower()
 
 
 def test_llm_network_error_falls_back_without_raising(monkeypatch):

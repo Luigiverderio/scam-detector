@@ -77,3 +77,23 @@ def test_mensagem_segura_sem_taticas():
     result = run_heuristics(text)
     assert result.base_score < 30
     assert result.manipulation_tactics == []
+
+
+def test_numero_errado_com_elogio_vira_suspeito():
+    text = (
+        "Oi! Desculpa, acho que peguei o número errado. Mas já que você "
+        "respondeu, seu nome é bonito. Você é daqui do bairro? Podemos "
+        "conversar mais?"
+    )
+    result = run_heuristics(text)
+    assert result.wrong_number_scam is True
+    assert 30 <= result.base_score < 70
+    assert result.suggested_scam_type == "Golpe do Número Errado / Engajamento"
+    assert result.family_alert
+
+
+def test_numero_errado_sem_isca_nao_dispara():
+    text = "Oi, desculpa, acho que peguei o número errado. Tudo bem?"
+    result = run_heuristics(text)
+    assert result.wrong_number_scam is False
+    assert result.base_score < 30
