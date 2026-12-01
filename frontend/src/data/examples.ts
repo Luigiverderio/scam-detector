@@ -36,4 +36,20 @@ export const SCAM_EXAMPLES: ScamExample[] = [
     expected: "seguro",
     text: "Oi pessoal, confirmando nossa reunião de alinhamento do projeto amanhã às 14h na sala 302. Levem o notebook carregado!",
   },
+  {
+    id: "premio-10k",
+    label: "Prêmio de R$ 10.000",
+    category: "Prêmio Falso",
+    channel: "sms",
+    expected: "provavel_golpe",
+    text: "Parabéns, você acaba de ganhar 10.000 reais em prêmios, responda confirma para receber suas recompensas",
+  },
+  {
+    id: "cnh-detran",
+    label: "CNH Suspensa / Detran",
+    category: "Falso Governo",
+    channel: "sms",
+    expected: "provavel_golpe",
+    text: "DETRAN-SP: Sua CNH entrou em processo de suspensão hoje mesmo. Regularize agora para evitar multa em http://detran-regularize.xyz/cnh",
+  },
 ];
